@@ -1,0 +1,27 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "drivers/button_isr.c"
+        "drivers/relay_gpio.c"
+        "drivers/power_adc.c"
+        "drivers/ds18b20_1wire.c"
+        "drivers/ssd1306_i2c.c"
+        "services/storage_nvs.c"
+        "services/mqtt_manager.c"
+    INCLUDE_DIRS
+        "."
+        "config"
+        "types"
+        "drivers"
+        "services"
+    REQUIRES
+        driver
+        esp_adc
+        esp_timer
+        esp_rom
+        nvs_flash
+        esp_wifi
+        esp_event
+        esp_netif
+        mqtt
+)

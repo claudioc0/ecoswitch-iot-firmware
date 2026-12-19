@@ -1,5 +1,7 @@
 # EcoSwitch IoT — Módulo Smart Home Sustentável (ESP32 / ESP-IDF / FreeRTOS)
 
+[![Firmware CI](https://github.com/claudioc0/ecoswitch-iot-firmware/actions/workflows/firmware-ci.yml/badge.svg)](https://github.com/claudioc0/ecoswitch-iot-firmware/actions/workflows/firmware-ci.yml)
+
 Firmware embarcado em **C (ESP-IDF v5.x)** para um módulo inteligente de automação residencial focado em **eficiência energética, segurança elétrica e operação *offline-first***. O projeto integra medição de corrente/potência, corte automático de cargas em *standby* (*vampire power*), monitoramento térmico de borne via protocolo **1-Wire** implementado a partir do datasheet, interface local **I2C** e telemetria/comando remoto via **Wi-Fi + MQTT**.
 
 > **Simulação 100% reproduzível:** Inclui esquemático completo para o simulador **Wokwi** (`diagram.json` + `wokwi.toml`) integrado ao **PlatformIO**, permitindo validar sensores, proteções e conexão real a broker MQTT sem necessidade imediata da bancada física.

@@ -8,12 +8,15 @@
 #include "esp_adc/adc_oneshot.h"
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
+#include "esp_idf_version.h"
 #include "esp_log.h"
 
 static const char *TAG = "POWER_ADC";
 
-#ifndef ADC_ATTEN_DB_12
-#define ADC_ATTEN_DB_12 ADC_ATTEN_DB_11
+#if ESP_IDF_VERSION < ESP_IDF_VERSION_VAL(5, 2, 0)
+#define APP_ADC_ATTEN ADC_ATTEN_DB_11
+#else
+#define APP_ADC_ATTEN ADC_ATTEN_DB_12
 #endif
 
 static adc_oneshot_unit_handle_t s_adc_handle = NULL;
@@ -30,7 +33,7 @@ esp_err_t power_adc_init(void)
     ESP_ERROR_CHECK(adc_oneshot_new_unit(&unit_cfg, &s_adc_handle));
 
     const adc_oneshot_chan_cfg_t chan_cfg = {
-        .atten = ADC_ATTEN_DB_12,
+        .atten = APP_ADC_ATTEN,
         .bitwidth = ADC_BITWIDTH_DEFAULT,
     };
     ESP_ERROR_CHECK(adc_oneshot_config_channel(s_adc_handle, APP_ADC_CHANNEL, &chan_cfg));
@@ -38,7 +41,7 @@ esp_err_t power_adc_init(void)
 #if ADC_CALI_SCHEME_LINE_FITTING_SUPPORTED
     const adc_cali_line_fitting_config_t cali_cfg = {
         .unit_id = APP_ADC_UNIT,
-        .atten = ADC_ATTEN_DB_12,
+        .atten = APP_ADC_ATTEN,
         .bitwidth = ADC_BITWIDTH_DEFAULT,
     };
     if (adc_cali_create_scheme_line_fitting(&cali_cfg, &s_cali_handle) == ESP_OK) {

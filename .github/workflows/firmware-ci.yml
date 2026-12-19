@@ -1,0 +1,65 @@
+name: Firmware CI (ESP-IDF + HW/SW Check)
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-validate:
+    name: Validate Hardware Map & Build ESP32 Firmware
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Validate Hardware Schematic vs C Pinout (HW/SW CI)
+        run: python scripts/validate_hardware_map.py
+
+      - name: Cache PlatformIO packages & ESP-IDF toolchain
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            .pio
+          key: ${{ runner.os }}-pio-espidf-${{ hashFiles('platformio.ini', 'sdkconfig.defaults') }}
+          restore-keys: |
+            ${{ runner.os }}-pio-espidf-
+
+      - name: Install PlatformIO Core
+        run: |
+          python -m pip install --upgrade pip
+          pip install --upgrade platformio
+
+      - name: Build ESP-IDF Firmware (Zero-Warning Policy in src/)
+        run: |
+          set -o pipefail
+          pio run 2>&1 | tee build.log
+          if grep -E "src/.*warning:" build.log; then
+            echo "::error::Compiler warnings detected in application source files (src/)!"
+            exit 1
+          fi
+
+      - name: Upload Compiled Firmware Artifacts (Wokwi-ready)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ecoswitch-esp32-firmware
+          path: |
+            .pio/build/esp32dev/firmware.bin
+            .pio/build/esp32dev/firmware.elf
+            .pio/build/esp32dev/bootloader.bin
+            .pio/build/esp32dev/partitions.bin
+            diagram.json
+            wokwi.toml
+          retention-days: 14

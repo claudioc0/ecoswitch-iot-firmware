@@ -144,11 +144,26 @@ Em vez de depender de bibliotecas externas prontas, o driver do sensor **Maxim D
 
 ---
 
+## Integração Contínua (CI) Hardware + Software e Code Review
+
+O repositório conta com um pipeline automatizado no **GitHub Actions** (`.github/workflows/firmware-ci.yml`) executado a cada `push` ou `Pull Request`:
+
+1. **Verificação Cruzada Hardware $\leftrightarrow$ Firmware (`scripts/validate_hardware_map.py`):** Analisa estaticamente `src/config/app_config.h` e cruza os macros `GPIO_NUM_*` e `ADC1` contra a *netlist* do esquemático `diagram.json`, bloqueando o build caso haja pino desconectado no circuito ou uso acidental de *strapping pins* do ESP32 (`GPIO 0, 2, 12, 15`) no acionamento do relé.
+2. **Build Determinístico ESP-IDF v5 (Política *Zero-Warning*):** Compila o projeto completo via PlatformIO em container Linux com cache de toolchain e reprova o pipeline caso o GCC emita qualquer *warning* (`-Wall -Wextra`) nos módulos em `src/`.
+3. **Publicação de Artefatos e Padronização de PRs:** Anexa automaticamente os binários compilados (`firmware.bin`, `firmware.elf`, `bootloader.bin`, `partitions.bin`) prontos para download/simulação e aplica checklist de revisão embarcada via `.github/pull_request_template.md`.
+
+---
+
 ## Estrutura do Repositório
 
 ```text
 ecoswitch-iot-firmware/
-├── CMakeLists.txt              # Projeto raiz CMake (ESP-IDF)
+├── .github/
+│   ├── workflows/firmware-ci.yml  # Pipeline CI: validacao HW/SW + build ESP-IDF zero-warning + artefatos
+│   └── pull_request_template.md   # Checklist de Code Review para sistemas embarcados/RTOS
+├── scripts/
+│   └── validate_hardware_map.py   # Verificador automatizado de consistencia C (#define) vs diagram.json
+├── CMakeLists.txt                 # Projeto raiz CMake (ESP-IDF)
 ├── platformio.ini              # Configuracao PlatformIO (ESP32 + ESP-IDF v5 + flags rigorosas -Wall -Wextra)
 ├── sdkconfig.defaults          # Tick FreeRTOS de 1000 Hz e logs coloridos
 ├── wokwi.toml                  # Integracao de binarios ELF/BIN com o simulador Wokwi

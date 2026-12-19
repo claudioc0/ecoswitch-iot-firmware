@@ -6,6 +6,10 @@ Firmware embarcado em **C (ESP-IDF v5.x)** para um módulo inteligente de automa
 
 > **Simulação 100% reproduzível:** Inclui esquemático completo para o simulador **Wokwi** (`diagram.json` + `wokwi.toml`) integrado ao **PlatformIO**, permitindo validar sensores, proteções e conexão real a broker MQTT sem necessidade imediata da bancada física.
 
+![Demonstração do EcoSwitch: acionamento, trip por sobrecorrente, proteção térmica e corte automático de standby](docs/demo.gif)
+
+*Animação ilustrativa do comportamento do firmware (tempo acelerado). As telas do OLED reproduzem a fonte e o layout do driver `ssd1306_i2c.c`.*
+
 ---
 
 ## Principais Funcionalidades

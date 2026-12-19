@@ -22,7 +22,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
 
       - name: Validate Hardware Schematic vs C Pinout (HW/SW CI)
         run: python scripts/validate_hardware_map.py
@@ -31,8 +30,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: |
+            ~/.cache/pip
             ~/.platformio
-            .pio
           key: ${{ runner.os }}-pio-espidf-${{ hashFiles('platformio.ini', 'sdkconfig.defaults') }}
           restore-keys: |
             ${{ runner.os }}-pio-espidf-
